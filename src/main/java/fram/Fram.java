@@ -27,6 +27,7 @@ import java.util.Locale;
  * 1.010 - Change from Ant to Maven
  * 1.011 - Fix --noDirectory being enabled by default
  * 1.012 - Fix duplicate short command line option -d, changed one to -o
+ * 1.013 - Add --max to limit size out output
  *
  * @author Jason Leake
  *
@@ -38,7 +39,7 @@ import java.util.Locale;
  */
 public class Fram {
 
-    private static final String VERSION = "1.011";
+    private static final String VERSION = "1.013";
     private ProcessFiles processFiles;
 
     /**

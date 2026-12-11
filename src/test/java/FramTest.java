@@ -196,6 +196,35 @@ public class FramTest {
     }
 
     /**
+     * Test --max
+     */
+    @Test
+    public void testSizeBudget() {
+        announce("Test size budget");
+
+        var fram = new Fram();
+        fram.runProgram(new String[]{inputDirectory, outputDirectory,
+				     "--verbose", "--max", "1"});
+        assertTrue("Size budget is 1 GB", fram.commandLine.getMaximumOutputSizeBytes() == 1_000_000_000);
+	assertTrue("Has size budget", fram.commandLine.hasMaximumOutputSize()); 
+
+	fram = new Fram();
+        fram.runProgram(new String[]{inputDirectory, outputDirectory,
+				     "--verbose", "--max", "0.0001"});
+        assertTrue("Size budget is 100 kB", fram.commandLine.getMaximumOutputSizeBytes() == 100_000);
+	assertTrue("Has size budget", fram.commandLine.hasMaximumOutputSize()); 
+
+	
+        fram = new Fram();
+        fram.runProgram(new String[]{inputDirectory, outputDirectory, "--verbose"});
+        assertTrue("No size budget", fram.commandLine.getMaximumOutputSizeBytes() == Long.MAX_VALUE);
+	assertTrue("No maximum size", !fram.commandLine.hasMaximumOutputSize());        
+
+    }
+    
+
+    
+    /**
      * Test with cache enabled
      */
     @Test
@@ -242,8 +271,8 @@ public class FramTest {
     public void testCheckOption() {
         announce("Test check output directory needs regenerating");
         subAnnounce("Delete check file, if it exists");
-        var name = CheckProgramNeedsRunning.generateName(inputDirectory);
-        var checkFile = new File(System.getProperty("user.dir"), name);
+        final var name = CheckProgramNeedsRunning.generateName(inputDirectory);
+        final var checkFile = new File(System.getProperty("user.dir"), name);
         checkFile.delete();
 
         subAnnounce("Run program. Files will be regenerated since nothing to compare against");
@@ -266,8 +295,8 @@ public class FramTest {
     public void testMinimumWidthOption() {
         announce("Test \"minimum width\" option");
         subAnnounce("Delete check file, if it exists");
-        String name = CheckProgramNeedsRunning.generateName(inputDirectory);
-        File checkFile = new File(System.getProperty("user.dir"), name);
+        final String name = CheckProgramNeedsRunning.generateName(inputDirectory);
+        final File checkFile = new File(System.getProperty("user.dir"), name);
         checkFile.delete();
 
         subAnnounce("Run program. Files will be regenerated since nothing to compare against");
@@ -316,12 +345,12 @@ public class FramTest {
     public void testShowFilenameOption() {
         announce("Test show filename option");
         subAnnounce("Delete check file, if it exists");
-        var name = CheckProgramNeedsRunning.generateName(inputDirectory);
-        var checkFile = new File(System.getProperty("user.dir"), name);
+        final var name = CheckProgramNeedsRunning.generateName(inputDirectory);
+        final var checkFile = new File(System.getProperty("user.dir"), name);
         checkFile.delete();
 
         subAnnounce("Run program. Files should be regenerated since no check file present.");
-        var fram = new Fram();
+        final var fram = new Fram();
         fram.runProgram(new String[]{inputDirectory, outputDirectory,
             "--verbose", "--check", "--showFilename"});
         assertTrue("Renegerated files", fram.getProcessor().getChecker().getChangedFlag());
@@ -335,12 +364,12 @@ public class FramTest {
     public void testIndexOption() {
         announce("Test show index number option");
         subAnnounce("Delete check file, if it exists");
-        var name = CheckProgramNeedsRunning.generateName(inputDirectory);
-        var checkFile = new File(System.getProperty("user.dir"), name);
+        final var name = CheckProgramNeedsRunning.generateName(inputDirectory);
+        final var checkFile = new File(System.getProperty("user.dir"), name);
         checkFile.delete();
 
         subAnnounce("Run program. Files should be regenerated since no check file present.");
-        var fram = new Fram();
+        final var fram = new Fram();
         fram.runProgram(new String[]{inputDirectory, outputDirectory, "--verbose", "--check", "--showIndex"});
         assertTrue("Renegerated files", fram.getProcessor().getChecker().getChangedFlag());
     }
@@ -353,13 +382,13 @@ public class FramTest {
         announce("Test show index suppresses the cache option");
         subAnnounce("Delete check file, if it exists");
 
-        var fram = new Fram();
+        final var fram = new Fram();
         fram.runProgram(new String[]{inputDirectory, outputDirectory,
             "--verbose", "--cache", "--showIndex"});
         assertTrue("Cache suppressed", !fram.commandLine.isSet(CmdLineOptions.OptionEnum.CACHE)
                 && fram.commandLine.isSet(CmdLineOptions.OptionEnum.SHOW_INDEX));
     }
-
+    
     /**
      * Test operation of --extraExclusion
      */

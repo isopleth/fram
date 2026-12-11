@@ -44,6 +44,7 @@ class Walker implements FileVisitor<Path> {
     private int skippedDirCount = 0;
     private final OutputFileIndexGenerator outputFileIndexGenerator;
     private final CmdLineOptions theCommandLine;
+    private final OutputSizeBudget sizeBudget;
 
     private final static String EXCLUDE_WHOLE_DIRECTORY_FILENAME
             = "_photoframe_exclude.txt";
@@ -57,10 +58,13 @@ class Walker implements FileVisitor<Path> {
      *
      * @param commandLineOptions command line options etc
      * @param cache file cache
+     * @param outputSizeBudget total output file size
      */
-    public Walker(CmdLineOptions commandLineOptions, Cache cache) {
+    public Walker(CmdLineOptions commandLineOptions, Cache cache,
+                  OutputSizeBudget outputSizeBudget) {
         theCommandLine = commandLineOptions;
         outputFileIndexGenerator = new OutputFileIndexGenerator();
+        sizeBudget = outputSizeBudget;
         fileCopier = new FileCopier(commandLineOptions,
                 cache, commandLineOptions.isSet(OptionEnum.VERBOSE));
     }
@@ -83,11 +87,17 @@ class Walker implements FileVisitor<Path> {
             System.out.println("Copying files");
             Files.walkFileTree(inputPath, this);
             fileCopier.compactOutputFiles();
-            while (fileCopier.copy()) {
+            while (!sizeBudget.isExhausted() && fileCopier.copy()) {
+                sizeBudget.record(fileCopier.getLastCopiedFileSize());
                 if (++copyCount % 100 == 0) {
                     System.out.println(String.format("%d files copied at %s",
                             copyCount, DateAndTimeNow.withNewline()));
                 }
+            }
+            if (sizeBudget.isExhausted()) {
+                System.out.println(String.format( "Output size limit reached after %d files - %s. "
+                                                  + "Remaining files were not copied.",
+                                                  copyCount, sizeBudget));
             }
         }
     }

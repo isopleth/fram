@@ -10,27 +10,27 @@ more complicated ones are based on tablets.
 
 This program takes a directory containing jpeg format files and
 generates a new directory containing the same files. These photos can
-be a mixture of scanned photographs and digital images.  It does
+be a mixture of scanned photographs and digital images. It does
 several things during the transfer:
 
 - It adds the name of the original directory containing each the photo
-to the new jpeg image.  If the photos are stored in directories which
+to the new jpeg image. If the photos are stored in directories which
 say when and where the photo was taken, then each photo picks up this
 annotation which can be seen when the photo is displayed. It can also
 add the name of the original photograph file to the image.
 
 - It rotates the photo to match the orientation specified by its exif
-data.  Some photo frames aren't very good at doing this automatically.
+data. Some photo frames aren't very good at doing this automatically.
 
 - It randomises the order of the photos, putting them into
 sub-directories with a random number and giving them random number
-names within those directories.  This means that they should be
+names within those directories. This means that they should be
 displayed in random order even when played in sequence. Most photo
 frames have the ability to randomise the order of photographs but some
 are not very good at it.
 
 The contents of the output directory can then be copied onto a memory
-stick and plugged into the photoframe.  At the moment, it only knows about
+stick and plugged into the photoframe. At the moment, it only knows about
 jpeg format files.
 
 It is intended to be run every night in a cron job, so it also counts the
@@ -50,7 +50,7 @@ when it runs, only the files that have changed.
 ## Excluding files
 
 Sometimes you don't want specific files or directory trees to be
-included in the photographs displayed.  You do this by creating files
+included in the photographs displayed. You do this by creating files
 in the directory you want to exclude.
 
 A file called _photoframe_exclude.txt in the directory means that the
@@ -88,26 +88,26 @@ files. Only .JPG, .jpg (i.e. any case) etc Jpeg format files are
 processed, all others are skipped.
 
 Output dir is a pre-existing directory where the files for the
-photoframe are to be copied to.  This is typically the name of the USB
-or SD device which is going to be plugged into the photoframe.  The
+photoframe are to be copied to. This is typically the name of the USB
+or SD device which is going to be plugged into the photoframe. The
 alphabetical order of the files in the output directory is jumbled up
 so that photos are displayed in a random order.
 
 To make human navigation of the output tree easier, for example if
 your operating system tries to display thumbnails, it is split into
-sub-directories containing 100 files each.  Doing things this way means
+sub-directories containing 100 files each. Doing things this way means
 that there are not thousands of files for the operating system to have
-to display in any directory.  The directories have numeric names, such
-as 000010, 000011, etc.  Within them, the files also have numeric
+to display in any directory. The directories have numeric names, such
+as 000010, 000011, etc. Within them, the files also have numeric
 names such as 000001.jpg, 000002.jpg
 
 If the output directory tree only contains files with these names (and
 thumbs.db) then the entire tree is deleted before the new images are
-put into the tree.  If the tree contains any file which doesn't match
+put into the tree. If the tree contains any file which doesn't match
 this name then the tree is not deleted.
 
 The program currently supports about a million image files, although
-in practice I use it with about forty thousand.  I need to set the
+in practice I use it with about forty thousand. I need to set the
 Java heap size with this number of files to 1 GB using -Xmx1024m.
 
 The image is copied into the output directory tree and the original
@@ -119,24 +119,29 @@ The command line options are as follows. They are all case-insensitive.
 
 This counts the number of files in the input directory tree and does
 not run the copying code if the number has not changed since last time
-it was run.  This is intended for using the program in a batch job,
+it was run. This is intended for using the program in a batch job,
 where the program is regularly run but only has to regenerate the
-output tree if something has changed.  The check number is contained
+output tree if something has changed. The check number is contained
 in the current directory, in a file called check_*long random
-number*.txt.  This ensures a unique name, as the program can be run
+number*.txt. This ensures a unique name, as the program can be run
 several times from the same place on different directory trees.
 
 `--date`
 
-Add the date that the photo was taken to the annotation.  This works
+Add the date that the photo was taken to the annotation. This works
 for digital photos but if the photo has been scanned from a negative
 then the date, if any, will have been written by the device which
 scanned the photos and so will not relate to the date that the picture
 was taken.
 
+'--max <bytes>'
+
+Maximum number of output data to write. This is for small memory sticks
+etc, to limit the output to less than their capacity.
+
 `--maximumWidth <width>`
 
-Maximum width of output images in pixels.  The images are resized to this
+Maximum width of output images in pixels. The images are resized to this
 width.
 
 `--noDirectory`
@@ -152,7 +157,7 @@ in the input file.
 `--showFilename`
 
 This adds text to the bottom left corner of the output images which
-specifies their original filenames.  It is useful for tracking down an
+specifies their original filenames. It is useful for tracking down an
 image which needs modifying or fixing in some way.
 
 `--showIndex`

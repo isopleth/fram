@@ -44,11 +44,12 @@ public class FileCopier {
     private CmdLineOptions commandLine;
     private SortedMap<Integer, Path> fileMap = new TreeMap<>();
     private BufferedWriter copyListFile;
+    private long lastCopiedFileSize = 0;
     private static final Logger logger = Logger.getLogger(FileCopier.class.getName());
     private static final String COPY_LIST_FILE = "copy_list.txt";
     private final Cache theCache;
     private final static String CLASSNAME = FileCopier.class.getName();
-    // This is used by the unit tests
+
 
     /**
      * Constructor
@@ -138,6 +139,17 @@ public class FileCopier {
 
             // Remove the entry from the map as we have processed it
             fileMap.remove(index);
+
+            // Record the output file size for if we are working towards a limit.
+            // Otherwise don't bother as this might take a small amount of time.
+            if (commandLine.hasMaximumOutputSize()) {
+                try {
+                    lastCopiedFileSize = Files.size(photoframeFile);
+                } catch (IOException ex) {
+                    logger.log(Level.SEVERE, null, ex);
+                    lastCopiedFileSize = 0;
+                }
+            }
         }
         return true;
     }
@@ -163,8 +175,8 @@ public class FileCopier {
                     // the original file
                     if (commandLine.isSet(OptionEnum.VERBOSE)) {
                         System.out.println("Copying cached file to " + outputFile);
-                        copyFile(cachedFile, photoframeOutputFile);
                     }
+                    copyFile(cachedFile, photoframeOutputFile);
                     return;
                 }
             } catch (NoSuchAlgorithmException ex) {
@@ -379,4 +391,15 @@ public class FileCopier {
         return copyOk;
     }
 
+    /**
+     * Get the size in bytes of the output file produced by the most recent
+     * copy() call. Used to track the --max output size limit.
+     *
+     * @return size in bytes, or 0 if the last copy failed
+     */
+    public long getLastCopiedFileSize() {
+        return lastCopiedFileSize;
+    }
+
+    
 }

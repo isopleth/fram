@@ -24,34 +24,57 @@ public class CmdLineOptions {
     public final String inputDirectoryRoot;
     public final String outputDirectoryRoot;
     public final String extraExclusionFile;
-
+    
     private Set<OptionEnum> optionsSet = new HashSet<>();
     private static final boolean DEBUG = false;
     private Options options = new Options();
     private CommandLine cmd;
+    
     int minimumWidth = 900;
+    long maximumOutputSizeBytes = Long.MAX_VALUE;
 
     private void put(Options options, Map<Option, OptionEnum> optionMapping, Option option, OptionEnum optionEnum) {
         options.addOption(option);
         optionMapping.put(option, optionEnum);
     }
 
+    /**
+     * Get the minimum image width
+     *
+     * @return minimum image width in pixels
+     */
     public int getMinimumWidth() {
         return minimumWidth;
     }
 
     /**
+     * Get the maximum output size in bytes
+     *
+     * @return maximum output size in bytes
+     */
+    public long getMaximumOutputSizeBytes() {
+        return maximumOutputSizeBytes;
+    }
+
+    public boolean hasMaximumOutputSize() {
+        return maximumOutputSizeBytes != Long.MAX_VALUE;
+    }
+
+    
+    /**
      * Command line options
-     * {@link #VERBOSE}
-     * {@link #CHECK}
-     * {@link #SHOW_INDEX}
-     * {@link #SHOW_FILENAME}
-     * {@link #NO_ROTATE_IMAGES}
-     * {@link #SHOW_DATE}
-     * {@link #NO_DIRECTORY_NAME}
-     * {@link #REMOVE_BORDER}
-     * {@link #CACHE}
-     * {@link #MINIMUM_WIDTH}
+     * {@link VERBOSE}
+     * {@link CHECK}
+     * {@link EXTRA_EXCLUSION_FILE}
+     * {@link SHOW_INDEX}
+     * {@link SHOW_FILENAME}
+     * {@link MAX_OUTPUT_SIZE_GB}
+     * {@link NO_ROTATE_IMAGES}
+     * {@link SHOW_DATE}
+     * {@link NO_DIRECTORY_NAME}
+     * {@link REMOVE_BORDER}
+     * {@link CACHE}
+     * {@link MINIMUM_WIDTH}
      */
     public enum OptionEnum {
         /**
@@ -74,6 +97,11 @@ public class CmdLineOptions {
          * Print filename on each photo
          */
         SHOW_FILENAME,
+        /**
+         *
+         * Specify maximum directory output size in GB
+         */
+        MAX_OUTPUT_SIZE_GB,
         /**
          * Don't rotate any images
          */
@@ -116,8 +144,10 @@ public class CmdLineOptions {
         var cacheOption = Option.builder("c").longOpt("cache").desc("Use cache").get();
         var checkOption = Option.builder("e").longOpt("check").desc("Only run main processing if number of input files changed").get();
         var dateOption = Option.builder("d").longOpt("date").desc("Show date that photo was taken or scanned").get();
-        var minimumWidthOption = Option.builder("m").longOpt("minimumWidth").desc("Specify minimum width for image").
+        var minimumWidthOption = Option.builder("m").longOpt("minimumWidth").desc("Specify minimum width for image in pixels").
                 hasArg().argName("minimumWidth").get();
+        var maxSizeOption = Option.builder("M").longOpt("max").desc("Maximum total output file size in gigabytes").
+                hasArg().argName("gigabytes").get();
         var noDirectoryOption = Option.builder("n").longOpt("noDirectory").desc("Don't show directory name in annotation").get();
         var noRotateOption = Option.builder("o").longOpt("noRotate").desc("Don't rotate output files according to their metadata").get();
         var removeBorderOption = Option.builder("r").longOpt("removeBorder").desc("Remove any white border around images").get();
@@ -135,6 +165,7 @@ public class CmdLineOptions {
         put(options, optionMapping, dateOption, OptionEnum.SHOW_DATE);
         put(options, optionMapping, extraExclusionFileOption, OptionEnum.EXTRA_EXCLUSION_FILE);
         put(options, optionMapping, minimumWidthOption, OptionEnum.MINIMUM_WIDTH);
+        put(options, optionMapping, maxSizeOption, OptionEnum.MAX_OUTPUT_SIZE_GB);
         put(options, optionMapping, noDirectoryOption, OptionEnum.NO_DIRECTORY_NAME);
         put(options, optionMapping, noRotateOption, OptionEnum.NO_ROTATE_IMAGES);
         put(options, optionMapping, removeBorderOption, OptionEnum.REMOVE_BORDER);
@@ -171,15 +202,37 @@ public class CmdLineOptions {
                 inputDirectory = remainingArgs[0];
                 outputDirectory = remainingArgs[1];
             }
+            
             // Fetch remaining arguments
             for (String arg : cmd.getArgList()) {
                 System.out.println("Additional argument: " + arg);
             }
 
             if (cmd.hasOption(minimumWidthOption)) {
-                minimumWidth = Integer.parseInt(cmd.getParsedOptionValue(minimumWidthOption));
+                try {               
+                    minimumWidth = Integer.parseInt(cmd.getParsedOptionValue(minimumWidthOption));
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: --minimumWidth expects number of pixels, e.g. --minimumWidth 900");
+                    exit(1);
+                }
+
                 if (minimumWidth < 50) {
                     minimumWidth = 50;
+                }
+            }
+
+            if (cmd.hasOption(maxSizeOption)) {
+                try {
+                    final String value = cmd.getParsedOptionValue(maxSizeOption);
+                    maximumOutputSizeBytes = (long) (Double.parseDouble(value) * 1_000_000_000.0);
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: --max expects number of GB, e.g. --max 3.8");
+                    exit(1);
+                }
+                if (!(maximumOutputSizeBytes > 0)) {
+                    System.out.println("Error: --max must be greater than zero");
+		    System.out.println(maximumOutputSizeBytes);
+                    exit(1);
                 }
             }
 
@@ -216,7 +269,7 @@ public class CmdLineOptions {
         }
         return set;
     }
-
+    
     /**
      * Check internal consistency of options
      *

@@ -49,11 +49,12 @@ public class ProcessFiles {
         if (runTheMainProgramCode) {
             try {
                 deleteExistingFiles(commandLine.outputDirectoryRoot);
-                Cache cache = null;
-                if (commandLine.isSet(OptionEnum.CACHE)) {
-                    cache = new Cache();
-                }
-                walker = new Walker(commandLine, cache);
+                final Cache cache = commandLine.isSet(OptionEnum.CACHE) ? new Cache() : null;
+                final var sizeBudget = commandLine.hasMaximumOutputSize()
+                        ? new OutputSizeBudget(commandLine.getMaximumOutputSizeBytes())
+                        : new OutputSizeBudget(null);
+
+                walker = new Walker(commandLine, cache, sizeBudget);
                 walker.process(true);
                 walker.writeExclusionListFile();
                 walker.process(false);
