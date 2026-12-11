@@ -26,6 +26,7 @@ import java.util.Locale;
  * 1.009 - Tidying up the code
  * 1.010 - Change from Ant to Maven
  * 1.011 - Fix --noDirectory being enabled by default
+ * 1.012 - Fix duplicate short command line option -d, changed one to -o
  *
  * @author Jason Leake
  *
