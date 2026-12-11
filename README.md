@@ -134,7 +134,7 @@ then the date, if any, will have been written by the device which
 scanned the photos and so will not relate to the date that the picture
 was taken.
 
-'--max <bytes>'
+`--max <bytes>`
 
 Maximum number of output data to write. This is for small memory sticks
 etc, to limit the output to less than their capacity.
