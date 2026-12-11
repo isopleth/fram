@@ -119,7 +119,7 @@ public class CmdLineOptions {
         var minimumWidthOption = Option.builder("m").longOpt("minimumWidth").desc("Specify minimum width for image").
                 hasArg().argName("minimumWidth").get();
         var noDirectoryOption = Option.builder("n").longOpt("noDirectory").desc("Don't show directory name in annotation").get();
-        var noRotateOption = Option.builder("d").longOpt("noRotate").desc("Don't rotate output files according to their metadata").get();
+        var noRotateOption = Option.builder("o").longOpt("noRotate").desc("Don't rotate output files according to their metadata").get();
         var removeBorderOption = Option.builder("r").longOpt("removeBorder").desc("Remove any white border around images").get();
         var showFilenameOption = Option.builder("f").longOpt("showFilename").desc("Annotate images with input filename").get();
         var showIndexOption = Option.builder("i").longOpt("showIndex").desc("Show output file index number").get();
